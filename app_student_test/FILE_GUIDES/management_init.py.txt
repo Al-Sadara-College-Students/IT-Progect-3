@@ -1,0 +1,11 @@
+portal/management/__init__.py
+=============================
+
+الوظيفة والأهمية
+----------------
+يعرف مجلد management كحزمة Python ليكتشف Django أوامر التطبيق المخصصة.
+
+مسار البيانات
+-------------
+لا يتعامل مباشرة مع بيانات المستخدم؛ يتيح Django تحميل management.commands، ومنها
+seed_demo_data، عند استدعاء python manage.py.

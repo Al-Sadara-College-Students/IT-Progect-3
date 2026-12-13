@@ -1,0 +1,28 @@
+portal/models.py
+================
+
+الوظيفة والأهمية
+----------------
+تعريف مخطط PostgreSQL وقواعد البيانات لكل حساب وسجل أكاديمي ورسوم وحضور وخطة
+واختبار ورسالة. النماذج هي مصدر أسماء الحقول والعلاقات التي تعتمد عليها
+serializers.py والواجهات وFlutter.
+
+التغيير في هذه المهمة
+---------------------
+أضيف Attendance.attendance_time كحقل TimeField اختياري. يفيد في السجلات التاريخية
+المستوردة التي تملك وقتاً مستقلاً عن تاريخها، ولا يفرض قيمة على السجلات القديمة.
+تسجيل QR يظل محفوظاً في SessionAttendance.recorded_at كوقت وتاريخ فعليين. لم
+تتغير قيود التفرد أو قيد fee_paid_amount_within_total.
+
+مسار البيانات
+-------------
+إدخال/استيراد Attendance أو إنشاء SessionAttendance
+  -> حقول attendance_date/attendance_time أو recorded_at
+  -> AttendanceSerializer وSessionAttendanceSerializer
+  -> GET /api/student/bundle/
+  -> PortalBundle
+  -> بطاقات سجل الحضور في portal_sub_screens.dart.
+
+تُنشأ أعمدة الحقل الجديد بترحيل 0009_attendance_attendance_time.py؛ تبقى قيمة
+attendance_time فارغة للسجلات القديمة التي لا يملك النظام وقتها، وتعرض الواجهة
+ذلك بوضوح بدلاً من اختلاق وقت.

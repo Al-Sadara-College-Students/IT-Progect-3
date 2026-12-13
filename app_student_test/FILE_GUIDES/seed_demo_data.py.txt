@@ -1,0 +1,28 @@
+portal/management/commands/seed_demo_data.py
+=============================================
+
+الوظيفة والأهمية
+----------------
+أمر Django قابل لإعادة التشغيل لإنشاء مجموعة اختبار مترابطة باستخدام النماذج
+الحالية فقط، دون SQL يدوي أو حذف بيانات ليست موسومة بمعرفات SEED.
+
+التنفيذ
+-------
+1. يرفض التشغيل في DEBUG=False ما لم يمرر المستخدم --allow-production صراحةً،
+   ويتحقق من أن كلمة المرور لا تقل عن 12 حرفاً.
+2. ينشئ أو يحدّث مستخدم الأستاذ والطلاب ثم ملفاتهم. كلمة المرور تحفظ بتجزئة Django.
+3. ينشئ Course وGrade وFee وPayment مع قيم Decimal ومجاميع دفعات متوافقة مع paid_amount.
+4. ينشئ Attendance بتاريخ ووقت، ومحاضرات وإسنادات للشعبة، وجلسة QR مغلقة وسجلات
+   SessionAttendance.
+5. يجهز CurriculumItem بفصول وصفحات وحالات متدرجة ويضيف CurriculumProgress دون
+   إنقاص تقدم أو فتح فصل مقفل.
+6. ينشئ MockExam وأهداف الشعب وأسئلة MCQ وTrue/False مع correct_answer في قاعدة
+   البيانات فقط. serializer الطالب يحجب الإجابات حتى submit.
+7. ينشئ GeneralAnnouncement وAnnouncementTarget وPDF تجريبياً داخل مساحة الوسائط
+   الخاصة؛ endpoint التنزيل يتحقق من انتماء الطالب للشعبة.
+
+التدفق:
+manage.py -> Command.handle -> transaction + ORM -> PostgreSQL وMEDIA_ROOT الخاص
+-> serializers/views -> خدمة Flutter ثم صفحات الرسوم والحضور والاختبارات والرسائل.
+
+الأمر لا يكتب كلمة المرور في سجل التشغيل ولا يحذف سجلات المستخدمين الآخرين.

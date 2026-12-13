@@ -1,0 +1,16 @@
+portal/migrations/0009_attendance_attendance_time.py
+====================================================
+
+الوظيفة والأهمية
+----------------
+ترحيل Django يضيف عمود attendance_time الاختياري إلى جدول attendance بعد 0008.
+
+التنفيذ
+-------
+الحقل TimeField(null=True, blank=True) يسمح للبيانات القديمة بالبقاء NULL؛ لا يجري
+تخمين الوقت التاريخي. سجلات QR تستخدم عمود recorded_at القائم في session_attendance.
+
+مسار البيانات
+-------------
+migrate -> PostgreSQL attendance.attendance_time -> Attendance model وserializer
+-> endpoint لوحة الطالب -> واجهة السجل المفصلة حسب المقرر.

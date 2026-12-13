@@ -1,0 +1,307 @@
+بوابة الطالب وإدارة الحضور والمواد الأكاديمية
+================================================
+
+1. بنية المشروع
+---------------
+
+app_student_test/
+|-- .gitignore                         استثناء ملفات البيئة والبناء والملفات المحلية من Git.
+|-- PROJECT_DOCUMENTATION.txt          دليل الميزات والتشغيل والافتراضات والقيود.
+|-- PROJECT_STRUCTURE.txt              هذا الملف: بنية الملفات وروابط اعتمادها.
+|-- SEED_DATABASE.txt                  أمر Django وبيانات الدخول والمخطط الذي يملؤه Seed.
+|-- FILE_GUIDES/                       شرح مستقل لكل ملف برمجي أنشئ أو عُدّل في هذه المهمة.
+|   |-- portal_models.py.txt           شرح نموذج الحضور ووقت السجل.
+|   |-- portal_serializers.py.txt      شرح حقول JSON للدفعات والحضور والاختبارات.
+|   |-- portal_tests.py.txt            شرح اختبارات Seed والواجهات.
+|   |-- management_init.py.txt         شرح حزمة أوامر Django.
+|   |-- commands_init.py.txt           شرح اكتشاف أمر الإدارة.
+|   |-- seed_demo_data.py.txt          شرح Seed من قاعدة البيانات إلى Flutter.
+|   |-- migration_0009.txt             شرح ترحيل وقت الحضور.
+|   |-- dashboard_screen.dart.txt      شرح تعديل تنقل الطالب.
+|   |-- home_screen.dart.txt           شرح فهرس الوصول السريع.
+|   |-- portal_sub_screens.dart.txt    شرح الدفعات وسجل الحضور.
+|   |-- student_academic_inbox_screen.dart.txt شرح الاختبارات والرسائل والمرفقات.
+|   |-- teacher_mock_exam_screen.dart.txt شرح اختيار فصول الاختبار والنشر.
+|-- backend_django/
+|   |-- .env                           إعداد محلي اختياري؛ لا تضع القيم السرية في Git.
+|   |-- manage.py                      مدخل أوامر Django.
+|   |-- README.md                      تعليمات تشغيل الخادم.
+|   |-- requirements.txt               اعتماديات Django وDRF وJWT واستخراج PDF/DOCX.
+|   |-- run_backend.bat                سكربت Windows لتشغيل الخادم.
+|   |-- schema_postgresql.sql          SQL قديم مرجعي؛ الترحيلات هي مصدر المخطط الفعلي.
+|   |-- settings_snippet.py            مقتطف إعداد؛ الإعداد الفعلي في student_portal/settings.py.
+|   |-- student_portal/
+|   |   |-- __init__.py                تعريف حزمة Python.
+|   |   |-- asgi.py                    مدخل ASGI.
+|   |   |-- settings.py                إعداد Django وقاعدة البيانات وJWT والوسائط الخاصة.
+|   |   |-- test_settings.py           إعداد اختبارات يستخدم SQLite داخل الذاكرة.
+|   |   |-- urls.py                    يربط مسارات المشروع بتطبيق portal.
+|   |   |-- wsgi.py                    مدخل WSGI.
+|   |-- portal/
+|       |-- __init__.py                تعريف حزمة تطبيق Django.
+|       |-- apps.py                    إعداد تطبيق portal.
+|       |-- models.py                  نماذج الحسابات والنتائج والرسوم والحضور والخطة وسجل تقدمها.
+|       |-- serializers.py             التحقق من طلبات API وتحويل النماذج إلى استجابات.
+|       |-- views.py                   المصادقة ولوحات الحساب والسجل الأكاديمي والرسوم والحضور.
+|       |-- academic_views.py           API تقدم الخطة والاختبارات التجريبية والإعلانات.
+|       |-- question_parser.py          استخراج أسئلة PDF/DOCX ومفتاح الإجابة.
+|       |-- demo_data.py                عينات عرض ثابتة للاستجابات الفارغة فقط، دون كتابتها إلى DB.
+|       |-- urls.py                    تعريف مسارات API وربطها بالـ views.
+|       |-- tests.py                   اختبارات نماذج وواجهات الحساب والحضور والمواد الأكاديمية.
+|       |-- models.txt                 ملاحظات نصية سابقة؛ ليس مصدر النماذج.
+|       |-- views.txt                  ملاحظات نصية سابقة؛ ليس مصدر الواجهات.
+|       |-- tests.txt                  ملاحظات نصية سابقة؛ ليس مصدر الاختبارات.
+|       |-- management/
+|       |   |-- __init__.py            تفعيل حزمة أوامر Django للتطبيق.
+|       |   |-- commands/
+|       |       |-- __init__.py        تفعيل اكتشاف الأوامر.
+|       |       |-- seed_demo_data.py  Seed متكرر آمن لحسابات وبيانات العرض.
+|       |-- migrations/
+|           |-- __init__.py             تعريف حزمة الترحيلات.
+|           |-- 0001_initial.py         إنشاء الجداول الأساسية.
+|           |-- 0002_teacher_portal.py  جداول الأستاذ والمحاضرات والمواد.
+|           |-- 0003_seed_demo_accounts.py بيانات الحسابات التجريبية.
+|           |-- 0004_attendancesession_sessionattendance_and_more.py
+|           |                               جلسات QR وسجلات الحضور وقيود منع التكرار.
+|           |-- 0005_generalannouncement_announcementattachment_mockexam_and_more.py
+|           |                               الخطة والاختبارات والمحاولات والإعلانات والمرفقات.
+|           |-- 0006_alter_grade_options_alter_grade_unique_together_and_more.py
+|                                           ترتيب السجل الأكاديمي وتقدم الصفحات وقيود الرسوم.
+|           |-- 0007_curriculumitem_chapter_number_mockexam_chapter_end_and_more.py
+|                                           أرقام الفصول، نطاق فصول الاختبار، وسجل CurriculumProgress.
+|           |-- 0008_curriculumitem_lecture_curriculumitem_summary_and_more.py
+|                                           ربط فصل الخطة بالمحاضرة وحالة التدريس والإنهاء والملخص.
+|           |-- 0009_attendance_attendance_time.py
+|                                           حقل وقت اختياري لسجل Attendance التاريخي.
+|-- frontend_flutter/
+    |-- pubspec.yaml                     إعداد Flutter واعتمادياته.
+    |-- pubspec.lock                     إصدارات الحزم المثبتة.
+    |-- lib/
+        |-- main.dart                    نقطة بدء التطبيق وإدارة التوجيه والجلسة.
+        |-- core/
+        |   |-- app_constants.dart       الثوابت وعنوان API.
+        |   |-- platform_helper.dart     اختيار تنفيذ المنصة.
+        |   |-- platform_helper_stub.dart تنزيل الملفات للمنصات غير الويب.
+        |   |-- platform_helper_web.dart تنزيل الملفات في المتصفح.
+        |-- models/
+        |   |-- portal_bundle.dart       نموذج لوحة الطالب وتقدم المنهج.
+        |   |-- academic_models.dart    نماذج السجل الأكاديمي والخطة وسجل الرفع ونطاق الاختبار.
+        |-- services/
+        |   |-- django_api_service.dart خدمة المصادقة وطلبات API والبيانات الأكاديمية.
+        |   |-- django_api_service.txt  ملاحظات توثيقية سابقة للخدمة.
+        |-- screens/
+        |   |-- login_screen.dart        تسجيل الدخول واختيار نوع الحساب.
+        |   |-- dashboard_screen.dart    لوحة الطالب والتنقل إلى أقسامه.
+        |   |-- home_screen.dart         ملخص الطالب والتقدم والماسح والاختبارات.
+        |   |-- grades_screen.dart       اختيار السنة/المستوى والفصل وعرض الدرجات والمعدلات.
+        |   |-- portal_sub_screens.dart الرسوم والدفعات والحضور والملف الشخصي.
+        |   |-- qr_scanner_screen.dart   مسح QR وتسجيل الحضور للطالب.
+        |   |-- teacher_dashboard_screen.dart لوحة الأستاذ والتنقل الموحد للخطة والمحاضرات.
+        |   |-- teacher_curriculum_screen.dart اختيار مقرر وفصل وتحديث الصفحة عبر Slider.
+        |   |-- teacher_lectures_screen.dart تفاصيل المحاضرات وحضورها وروابط التحضير والتقدم.
+        |   |-- teacher_mock_exam_screen.dart اختيار الأقسام ورفع ملف الاختبار.
+        |   |-- teacher_announcements_screen.dart إرسال الرسائل والمرفقات للأقسام.
+        |   |-- student_academic_inbox_screen.dart الاختبارات والرسائل والمرفقات وحل الاختبار.
+        |   |-- login_screen.txt         ملاحظات توثيقية سابقة.
+        |   |-- teacher_dashboard_screen.txt ملاحظات توثيقية سابقة.
+        |-- widgets/
+            |-- common_widgets.dart     عناصر واجهة يعاد استخدامها.
+
+مجلدات البناء والبيانات المؤقتة مثل .dart_tool وbuild و__pycache__ والبيئة
+الافتراضية لا تدخل في الشجرة؛ تنشأ محلياً وليست ملفات مصدر.
+
+2. دليل الملفات المعدّلة واعتمادها
+-----------------------------------
+
+الباك-إند:
+- portal/models.py: مصدر حقول قاعدة البيانات وقيودها. Grade يخزن السنة والمستوى
+  وترتيب الفصل؛ Fee يضمن عدم تجاوز المدفوع للإجمالي؛ CurriculumItem يخزن رقم الفصل
+  والصفحة الحالية ويقفل الفصل عند اعتماده؛ CurriculumProgress يسجل كل رفع مع الأستاذ
+  والمقرر والقسم والصفحة والنسبة والتاريخ، ويرتبط اختيارياً بـ Lecture ويحتوي ملخصه.
+  Lecture يحفظ حالتي التدريس والإنهاء. Attendance.attendance_time اختياري للسجل
+  التاريخي، بينما SessionAttendance.recorded_at يسجل وقت QR. MockExam يخزن نطاق الفصول. نموذج
+  AcademicProgress legacy لا تستخدمه الواجهات الجديدة؛ بقي دون API نشط لتجنب حذف
+  بيانات قديمة أثناء الترقية.
+- portal/serializers.py: يحدد شكل بيانات API، بما فيها course_id لنتيجة الطالب،
+  ووقت Attendance، وrecorded_at لحضور QR، والفصول والملخص وحالة المحاضرة؛ كما يحجب
+  إجابة الاختبار من استجابة الأسئلة قبل التسليم. يُستخدم من views.py وacademic_views.py.
+- portal/views.py: يوفر السجل الأكاديمي الخاص بالطالب وحساب المعدلات الموزونة،
+  ومرشحات السنة/المستوى/الفصل/المادة، وبيانات الرسوم وحزمة الأستاذ متضمنة بيانات
+  المحاضرات والحضور. تعتمد على النماذج والـ serializers.
+- portal/academic_views.py: يعيد مقررات Lecture الحقيقية وعناصر CurriculumItem
+  الحقيقية فقط؛ لا يولد صفحات أو سجل تقدم تجريبياً. يمنع تراجع الصفحة، ويربط الرفع
+  الاختياري بالمحاضرة المطابقة ويحدّث حالة تدريسها. لا يكتب إلى نظام الملفات.
+- portal/demo_data.py: عينات غير محفوظة في DB؛ تستدعى فقط بعد اتصال ناجح حين تكون
+  بعض الاستعلامات فارغة. GET /api/teacher/curriculum/ استثناء متعمد ويعرض الخطة
+  الحقيقية فقط. أي استثناء قاعدة بيانات يظهر كخطأ ولا يتحول إلى بيانات وهمية.
+- portal/urls.py: يربط المسارات أعلاه بالـ views، ومنها /api/student/academic-record/.
+- student_portal/urls.py: يربط مسارات المشروع بتطبيق portal.
+- portal/migrations/0006_alter_grade_options_alter_grade_unique_together_and_more.py:
+  ينقل مخطط قاعدة البيانات إلى حقول السنوات/المستويات والتقدم والقيود الجديدة.
+- portal/migrations/0007_curriculumitem_chapter_number_mockexam_chapter_end_and_more.py:
+  يضيف CurriculumProgress ونطاق فصول الاختبار ورقم الفصل؛ يملأ أرقام الفصول القديمة
+  من أسمائها العربية/أرقامها المعروفة، ويترك القيم غير المعروفة فارغة.
+- portal/migrations/0008_curriculumitem_lecture_curriculumitem_summary_and_more.py:
+  يضيف ارتباط CurriculumItem بـ Lecture وملخص الفصل وحالتي التدريس والإنهاء.
+- portal/migrations/0009_attendance_attendance_time.py: يضيف وقتاً اختيارياً لسجلات
+  Attendance دون تغيير قيم التاريخ القديمة.
+- portal/management/commands/seed_demo_data.py: يملأ النماذج بحسابات العرض ودرجات
+  ورسوم ودفعات وحضور وخطة واختبار ورسالة ومرفق PDF، مع قيد تشغيل آمن وتكرار idempotent.
+- student_portal/test_settings.py: يسمح بتشغيل مجموعة اختبارات التطبيق على SQLite
+  مؤقتة دون الاتصال بقاعدة البيانات الاعتيادية.
+- portal/tests.py: يتحقق من السجل والمعدلات والرسوم ونطاق صفحة التقدم وقفل الفصل
+  وسجل الرفع ونطاق الاختبار وإخفاء الإجابة وصلاحية المرفق واختبار Seed المتكرر.
+
+الفرونت-إند:
+- models/academic_models.dart: نماذج JSON للسجل الأكاديمي والخطة ومقررات الأستاذ
+  وسجل الرفع ونطاق الاختبار؛ تتطابق مع استجابات Django.
+- models/portal_bundle.dart: يخزن لوحة الطالب وتقدم الفصول وعلامة أقسام بيانات العرض.
+- services/django_api_service.dart: يطلب السجل مع مرشحات الاستعلام والتقدم والمحاضرات
+  والاختبارات؛ لا يعيد cache عند انقطاع الشبكة، ويعرض فشل الخادم/قاعدة البيانات.
+- screens/dashboard_screen.dart: يحمّل bundle والتنقل؛ أزيلت منه صفحة الإشعارات
+  والجرس ومدخل navigation المنفصل.
+- screens/grades_screen.dart: يختار الطالب السنة/المستوى والفصل والمادة، يرسل
+  المرشحات إلى DRF، ويعرض تفصيل المادة المختارة أو مواد الفصل.
+- screens/portal_sub_screens.dart: تعرض قيم الرسوم وأشرطة الدفع وسجل الدفعات، وتجمع
+  الحضور ببطاقة مستقلة لكل مقرر مع وقت الحضور الفعلي أو توضيح عدم توفره. أزيلت
+  NotificationsScreen من الملف.
+- screens/home_screen.dart: تعرض تقدم الفصول وحالة النسبة دون شريط تقدم منهجي قديم.
+- screens/teacher_curriculum_screen.dart: يختار مقرر الإسناد ثم فصل الخطة ثم الشعبة،
+  يحدد افتراضياً أحدث فصل متقدم إليه، ويقيد Slider من آخر صفحة محفوظة إلى النهاية.
+  يرسل lecture_id عند فتحه من محاضرة ولا يسمح ببيانات عرض غير محفوظة.
+- screens/teacher_lectures_screen.dart: يعرض المحاضرات الفعلية بلون حالة التدريس،
+  ملخصات الدروس وحالة الحضور، ويوفر تفاصيل الدرس والتحضير للمحاضرة الأولى غير المنهاة
+  والانتقال مع بيانات المحاضرة إلى شاشة التقدم.
+- screens/student_academic_inbox_screen.dart: يعرض الاختبارات والرسائل ومرفقاتها؛
+  تنزيل المرفق يمر عبر API محمي، والاختبار يخفي الإجابات حتى ما بعد التسليم.
+- screens/teacher_dashboard_screen.dart: يربط مدخل الخطة ومدخل المحاضرات المنفصل
+  ببيانات bundle، ويمرر معرّف المحاضرة إلى التحضير والتقدم.
+- screens/teacher_mock_exam_screen.dart: يختار المقرر والفصول المعتمدة والشعب ويرفع
+  ملف الاختبار؛ نصوص الحالة لا تشترط CourseMaterial منفصلاً.
+- screens/dashboard_screen.dart: يمرر خدمة API إلى شاشات المحصلة والنتائج.
+
+ترابط البيانات والتدفق:
+1) قاعدة البيانات تحفظ الدرجات والرسوم وتقدم الفصل في نماذج portal/models.py.
+2) serializers.py يضبط أشكال البيانات؛ views.py وacademic_views.py يطبقان
+   صلاحيات الحساب ومنطق الحساب والتحديث.
+3) portal/urls.py ينشر المسارات، وDjangoApiService في Flutter يطلبها.
+4) نماذج Dart تحول JSON، ثم تعرضه الشاشات المذكورة أعلاه.
+5) تحديث الأستاذ للصفحة يُحفظ في CurriculumItem ويسجل الحدث في CurriculumProgress؛
+   طلب لوحة الطالب يعيد أحدث تقدم ليعرضه في home_screen.dart.
+
+3. تدفق الميزات ونقاط API
+-------------------------
+
+السجل الأكاديمي والرسوم:
+- GET /api/student/academic-record/ يعرض سجل الطالب المصادق عليه مرتباً حسب
+  السنة والمستوى والفصل، مع مقررات ودرجات ومعدلات. يمكن تمرير academic_year و
+  academic_level وsemester وcourse_id لتصفية البيانات من قاعدة البيانات.
+- GET /api/student/bundle/ يعرض بيانات لوحة الطالب، بما فيها الرسوم وتقدم المنهج.
+- مقدار الرسوم: amount؛ المسدد: paid_amount؛ المتبقي: remaining_amount؛
+  النسبة: payment_percentage. الواجهة تعرضها مع مؤشرات التسديد.
+- payments في bundle تعرض كل دفعة باستخدام Payment.title وamount وpayment_date وmethod؛
+  السحب للتحديث يعيد استعلام قاعدة البيانات.
+- صفحة الإشعارات مستقلة غير موجودة في شريط التنقل؛ الاختبارات والرسائل تظهر في
+  StudentAcademicInboxScreen. بقيت جداول/API Notification للتوافق والبيانات السابقة.
+- سجل الحضور بطاقات حسب المقرر. SessionAttendance يعرض recorded_at الفعلي، بينما
+  Attendance legacy يعرض attendance_time إن توفر؛ القيمة القديمة المفقودة تظل واضحة.
+- المعدلات نسب مئوية موزونة بالساعات المعتمدة بعد التطبيع إلى max_grade، ولا يفترض
+  النظام GPA من 4 نقاط لعدم وجود مقياس مُعرّف في المشروع.
+
+الخطة الدراسية:
+- GET /api/teacher/curriculum/ يعيد {courses, items}: المقررات والشعب من إسناد
+  Lecture والخطة الفعلية فقط؛ لا يقبل إنشاءها من واجهة الأستاذ ولا يضع عناصر وهمية.
+- PATCH /api/teacher/curriculum/<item_id>/ يقبل current_page ضمن page_start وpage_end
+  ولا يقبل قيمة أسبق من progress_page. ويمكن تمرير lecture_id لربط الفصل بالمحاضرة.
+- كل PATCH ناجح يحدث CurriculumItem وينشئ CurriculumProgress مؤرخاً للأستاذ
+  والمقرر والقسم والصفحة والنسبة؛ لا ينشئ مجلداً أو ملفاً.
+- عند تمرير lecture_id يتحقق الخادم من تطابق الأستاذ والمقرر والشعبة، ثم يحدّث
+  Lecture.is_taught وLecture.is_completed. GET /api/teacher/bundle/ يعرض عناصر
+  الخطة والملخص وملخص حضور أحدث جلسة لكل محاضرة.
+- بلوغ page_end يعتمد الفصل ويمنع أي تحديث لاحق. أزيل مسار النسبة القديم
+  /api/teacher/progress/ وتحديث الحالة الجماعي.
+- GET /api/student/bundle/ يعرض تقدم الفصل للطالب المطابق للمقرر والشعبة.
+
+الاختبارات التجريبية:
+- GET /api/teacher/academic-options/ يعرض المواد والأقسام المؤهلة.
+- خيارات المادة مستمدة من CurriculumItem نفسه؛ تعرض الفصول التي لها chapter_number
+  ومحتوى معتمد، ولا تشترط CourseMaterial منفصلاً. ينقل POST /api/teacher/mock-exams/ course_id وchapter_start و
+  chapter_end وtarget_sections والوصف والملف؛ ويتحقق الخادم من اعتماد النطاق لكل شعبة.
+- GET/POST /api/teacher/mock-exams/ لعرض الاختبارات ونشر ملف محلول.
+- GET /api/student/mock-exams/ وPOST /api/student/mock-exams/<exam_id>/start/
+- POST /api/student/mock-exams/attempts/<attempt_id>/submit/
+- يستخرج الخادم الأسئلة من PDF/DOCX؛ لا يعرض الملف الأصلي أو الإجابات الصحيحة
+  أثناء الاختبار، وتتاح المراجعة بعد التسليم.
+
+الرسائل والمرفقات:
+- GET/POST /api/teacher/announcements/
+- GET /api/student/announcements/
+- GET /api/student/announcements/<announcement_id>/attachments/<attachment_id>/download/
+- تحفظ المرفقات في MEDIA_ROOT/private ولا تقدم كرابط وسائط عام. التنزيل يتحقق
+  من أن الطالب مستهدف بالقسم/المستوى.
+
+الحضور:
+- جلسات الحضور تنشأ وتدار من واجهة الأستاذ، ويستخدم الطالب ماسح QR.
+- الخادم يتحقق من صلاحية الجلسة والتوكن والتسجيل بالمقرر وعدم تكرار الحضور.
+- قيود قاعدة البيانات تمنع أكثر من سجل حضور للطالب نفسه في الجلسة نفسها.
+
+4. الجداول والترحيلات
+---------------------
+
+- 0001_initial.py: نماذج الحسابات الأساسية والطلاب والأساتذة والمقررات والدرجات والرسوم.
+- 0002_teacher_portal.py: المحاضرات والمواد وما يرتبط ببوابة الأستاذ.
+- 0003_seed_demo_accounts.py: الحسابات التجريبية.
+- 0004_attendancesession_sessionattendance_and_more.py: جلسات الحضور وسجلاتها
+  وقيود منع التكرار.
+- 0005_generalannouncement_announcementattachment_mockexam_and_more.py:
+  curriculum_items، mock_exams، mock_exam_targets، mock_exam_questions،
+  mock_exam_attempts، mock_exam_answers، general_announcements، announcement_targets
+  وannouncement_attachments.
+- 0006_alter_grade_options_alter_grade_unique_together_and_more.py:
+  يضيف ترتيب السنة والمستوى والفصل إلى Grade، وحقل progress_page إلى الخطة،
+  ويضيف قيود الرسوم، ويعدل قيد تفرد درجات المقرر ضمن السنة/المستوى/الفصل.
+- 0007_curriculumitem_chapter_number_mockexam_chapter_end_and_more.py:
+  curriculum_items.chapter_number، mock_exams.chapter_start/chapter_end، وجدول
+  curriculum_progress مع رقم الصفحة والنسبة والتاريخ وربطه بالأستاذ والمقرر والقسم.
+- 0008_curriculumitem_lecture_curriculumitem_summary_and_more.py: يضيف FK اختياري
+  من CurriculumItem إلى Lecture وملخص الفصل وحالتي التدريس والإنهاء للمحاضرة.
+- 0009_attendance_attendance_time.py: يضيف attendance.attendance_time الاختياري
+  لوقت السجل التاريخي. لا يملأ وقتاً تخمينياً للسجلات القديمة.
+- يعتمد تسجيل الطالب للمقرر على Grade؛ لا يوجد جدول تسجيل منفصل حالياً.
+
+5. افتراضات وحدود التشغيل
+-------------------------
+
+- بيانات الدرجات القديمة لا تتضمن بالضرورة سنة أو مستوى؛ لا يخمن الترحيل هذه
+  البيانات. السنة غير المعروفة تظل «غير محددة» والمستوى فارغاً حتى يستكملها مسؤول.
+- المتوسطات نسب مئوية موزونة بالساعات بعد تطبيع العلامات إلى max_grade؛ لا يوجد
+  GPA رباعي أو تحويل للتقديرات الحرفية في المخطط الحالي.
+- يجب أن تجهز الجهة الإدارية CurriculumItem مسبقاً مع الأستاذ والمقرر والشعبة
+  واسم الفصل ورقم الفصل وpage_start وpage_end. لا ينشئ الأستاذ هذه البيانات من التطبيق.
+- قبل نشر الترحيل 0006 على قاعدة قائمة، تحقق أن كل Fee.paid_amount لا يتجاوز amount.
+- schema_postgresql.sql ملف قديم وغير صالح كبديل للترحيلات؛ لا تنفذه يدوياً.
+- إذا نجح اتصال PostgreSQL وكانت جداول البيانات الأكاديمية ذات الصلة فارغة، ترجع
+  بعض الشاشات أمثلة موسومة «بيانات عرض تجريبية» وis_demo، مع تعطيل الحفظ/النشر عليها.
+  استثناء ذلك واجهة تقدم الأستاذ GET /api/teacher/curriculum/ التي لا تعرض فصولاً
+  افتراضية مطلقاً. لا يعمل fallback عند انقطاع قاعدة البيانات؛ /api/health/ ينفذ
+  ensure_connection، وتظهر أخطاء الشبكة أو HTTP 5xx للمستخدم بدلاً من بيانات cache قديمة.
+- أمثلة العرض لا تكتب في PostgreSQL ولا تستبدل seed الجامعة. الحسابات التجريبية
+  توفر تسجيل الدخول للتطوير؛ أضف سجلات الطلاب والأقسام الحقيقية قبل الاستخدام.
+- صيغة ملف الاختبار: أسئلة مرقمة في أسطر مستقلة، خيارات A-D أو أ-د، والإجابة في
+  سطر مثل «الإجابة: B» أو «الإجابة: صح». يقبل المحلل DOCX وPDF ذي النص القابل
+  للاستخراج؛ لا يوجد OCR للـ PDF المصور.
+- حد ملف الاختبار أو كل مرفق 10 ميغابايت، وحتى خمسة مرفقات للرسالة الواحدة.
+- أبقِ MEDIA_ROOT خاصاً ولا تضف مساراً عاماً لخدمة الملفات الخاصة.
+- تقدم المنهج محفوظ في curriculum_items وcurriculum_progress، ولا يستخدم تخزين ملفات
+  أو ينشئ مجلدات.
+- إعداد الاختبارات:
+  python manage.py test portal --settings=student_portal.test_settings
+- شغّل SEED_DATABASE.txt لإضافة سجلات عرض منفصلة بأكواد SEED إلى قاعدة محلية؛ الأمر
+  قابل لإعادة التشغيل ولا يحذف بيانات الجامعة الأخرى. لا تستخدم الحسابات التجريبية
+  الافتراضية في بيئة إنتاج.
+- التحقق النهائي: 22 اختبار Django تشمل أمر Seed وتدفق API والمرفقات وحجب الإجابات،
+  وflutter analyze وflutter build web وفحص makemigrations --check بعد ترحيل 0009.
+- قد يظهر تحذير Flutter لخط CupertinoIcons؛ لم يمنع البناء.
+
+ملفات التوثيق النصية داخل مجلدات المصدر هي ملاحظات سابقة، وليست ملفات تنفيذ.
+الشرح المرجعي الحالي للميزات في PROJECT_DOCUMENTATION.txt.

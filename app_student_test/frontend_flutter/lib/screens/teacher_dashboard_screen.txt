@@ -1,0 +1,5 @@
+شرح ملف teacher_dashboard_screen.dart:
+يعرف واجهة لوحة تحكم الأستاذ ويقسمها إلى الرئيسية والجدول والحضور والتقدم ورفع المحاضر.
+يستخدم LayoutBuilder/MediaQuery لعرض NavigationRail على الشاشات الواسعة وشرائط اختيار على الموبايل.
+يعرض رمز QR باستخدام qr_flutter ويستخدم file_picker لرفع PDF أو DOC/DOCX وتحويله إلى Base64 إلى Django.
+يرسل طلبات تأجيل وتبديل المحاضرات وحفظ نسب التقدم عبر DjangoApiService.

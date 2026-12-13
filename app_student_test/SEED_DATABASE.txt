@@ -1,0 +1,73 @@
+تهيئة قاعدة بيانات العرض التجريبي
+==================================
+
+الغرض
+-----
+الأمر portal seed_demo_data ينشئ حساب أستاذ وحسابي طالب تجريبيين ومجموعة بيانات
+متكاملة لاختبار الدرجات والرسوم والدفعات والحضور والخطة والاختبارات والرسائل
+ومرفقاتها. يستخدم ORM والنماذج الفعلية في portal/models.py ولا ينفذ SQL يدوياً.
+
+التشغيل
+-------
+من مجلد backend_django بعد تثبيت المتطلبات وضبط اتصال PostgreSQL:
+
+  python manage.py migrate --noinput
+  python manage.py seed_demo_data
+
+كلمة المرور الافتراضية محلية للاختبار: DemoPass2026!
+يمكن تخصيصها:
+
+  python manage.py seed_demo_data --password "كلمة-مرور-تجريبية-طويلة"
+
+الحسابات:
+  الأستاذ: seed.teacher@example.test
+  الطالب الأول: seed.student.one@example.test
+  الطالب الثاني: seed.student.two@example.test
+تستخدم الحسابات الثلاثة قيمة --password نفسها.
+
+لأسباب السلامة، يرفض الأمر العمل عندما DEBUG=False إلا مع خيار صريح:
+
+  python manage.py seed_demo_data --password "كلمة-مرور-مخصصة-طويلة" --allow-production
+
+لا تشغّل ذلك على قاعدة إنتاج ما لم تكن تريد عمداً إدخال الحسابات والبيانات التجريبية.
+غيّر كلمة المرور فوراً، ولا تستخدم كلمة المرور الافتراضية خارج بيئة التطوير.
+
+البيانات التي ينشئها
+-------------------
+- مستخدم أستاذ وملفه Teacher، ومستخدمان للطلاب وملفا Student.
+- مقرر SEED-CS101 ونتيجة لكل طالب في العام 2026-2027 والفصل الأول.
+- رسوم لكل طالب ودفعات مرتبطة بحقل Fee/payment_date/method، ومجاميع المدفوعات
+  مساوية paid_amount لتطابق قيد المبلغ المسدد.
+- حضور قديم محفوظ بـ Attendance.attendance_date وattendance_time، وثلاث محاضرات
+  للأستاذ، وجلسة حضور مغلقة تحتوي سجلي SessionAttendance مع recorded_at الفعلي.
+- ثلاثة فصول CurriculumItem بنطاق صفحات حقيقي؛ فصلان معتمدان وفصل قيد الدراسة،
+  مع سجلات CurriculumProgress بتاريخ إنشائها.
+- اختبار منشور بفصلين مستهدفين وسؤال اختيار من متعدد وسؤال صح/خطأ. لا يرسل API
+  correct_answer إلى شاشة الطالب قبل التسليم.
+- رسالة عامة للشعبة وملف PDF صالح محفوظ داخل MEDIA_ROOT/private/announcements/.
+  لا يكشف API مسار الملف، والتنزيل يظل محمياً بنطاق الشعبة.
+
+التكرار والسلامة
+----------------
+- الأمر قابل لإعادة التشغيل: يستخدم مفاتيح ثابتة وget_or_create/update_or_create،
+  ولا يحذف بيانات غير مرتبطة بمعرّفات SEED.
+- إنشاء السجلات يتم داخل transaction.atomic؛ ملف PDF ينشأ في MEDIA_ROOT الخاص.
+- كل الحقول والأسماء تتطابق مع نماذج المشروع، بما فيها payment_date وattendance_date
+  وattendance_time وrecorded_at وحقول الخطة والاختبار والإعلان.
+- استخدم قواعد بيانات تطوير/اختبار منفصلة عن الإنتاج. الأمر لا يستبدل بيانات
+  الجامعة الحقيقية ولا يُعد مولداً لبيانات طلاب حقيقيين.
+
+التحقق
+------
+  python manage.py test portal.tests.SeedDemoDataCommandTests --settings=student_portal.test_settings
+
+هذا الاختبار يشغّل الأمر مرتين ويتحقق من عدم التكرار، ثم يسجل الدخول ويختبر خيارات
+الأستاذ والدفعات والحضور والاختبار وإخفاء الإجابات وتنزيل مرفق الطالب المستهدف.
+
+شرح ملفات التنفيذ المرتبطة:
+  backend_django/portal/management/commands/seed_demo_data.py
+  backend_django/portal/models.py
+  backend_django/portal/serializers.py
+  backend_django/portal/migrations/0009_attendance_attendance_time.py
+  backend_django/portal/tests.py
+التفصيل ومسار البيانات لكل ملف موجود في FILE_GUIDES/.

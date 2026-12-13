@@ -1,0 +1,22 @@
+portal/serializers.py
+=====================
+
+الوظيفة والأهمية
+----------------
+تثبيت مخطط JSON للتحقق من المدخلات وعرض البيانات. تمنع طبقة serializer اعتماد
+Flutter على تفاصيل ORM أو كشف حقول داخلية.
+
+التغيير في هذه المهمة
+---------------------
+AttendanceSerializer يعرض attendance_time إلى جانب attendance_date والحالة واسم
+المقرر. SessionAttendanceSerializer يواصل عرض recorded_at الذي سجله مسح QR.
+PaymentSerializer يعرض payment_date والمبلغ والبيان وطريقة الدفع. Serializer أسئلة
+الطالب يبقي الحقول العامة للسؤال والخيارات فقط؛ لا يضم correct_answer.
+
+مسار البيانات
+-------------
+Model -> serializer -> استجابة DRF في bundle أو exam endpoint -> نماذج/خرائط JSON
+في Flutter -> واجهة الدفعات والحضور والاختبار.
+
+أي حقل جديد في JSON يجب أن يطابق اسم الحقل في model أو مصدر SerializerMethodField،
+ويجب اختبار عدم تسريب مفاتيح الإجابة قبل التسليم.
